@@ -1,6 +1,6 @@
 # Интеграция GitHub → GitHub Pages
 
-Актуальная схема v2.2 от 2026-12-09 — AGENTS.md. Исходный репозиторий `mikhail-mikhaylov/tochka-spokoystvia`, ветки dev и main. Dev-публикация: `mikhail-mikhaylov/tochka-spokoystvia-dev/main`, Production: `gh-pages` основного репозитория. Обе среды — Deploy from a branch, /(root). DNS Timeweb и HTTPS настроены, доступность без VPN подтверждена владельцем. Vercel оставлен до отдельного решения.
+Актуальная схема v2.3 от 2026-12-09 — AGENTS.md. Исходный репозиторий `mikhail-mikhaylov/tochka-spokoystvia`, ветки dev и main. Dev-публикация: `mikhail-mikhaylov/tochka-spokoystvia-dev/main`, Production: `gh-pages` основного репозитория. Обе среды — Deploy from a branch, /(root). DNS Timeweb и HTTPS настроены, доступность без VPN подтверждена владельцем. Vercel выведен из штатной схемы; GitHub Pages — единственный штатный хостинг.
 
 ## Автоматический маршрут
 1. Коммит проверенного изменения в dev. Workflow .github/workflows/publish-pages.yml запускается по push в dev/main при изменении src/**, VERSION или самого workflow; ручной запуск — workflow_dispatch.
@@ -18,6 +18,12 @@ Fine-grained PAT с доступом только к двум репозитор
 - Dev: Publish GitHub Pages run 48277772452 success; целевой SHA dfb95f372c76a876aeb93d34fa9d537a54ef5080; Pages run 48279462268 success.
 - Production: Publish GitHub Pages run 48277814936 success; целевой SHA 04ffb92783ec69d5775b021e7380c4bee66f249b; Pages run 48279537353 success.
 - В обеих целевых ветках изменён только deployment.json (добавлен). HTML Dev совпадает с исходным blob; Production без редактора, noindex сохранён. CNAME сохранены. Проверки JS, авторизации, синхронизации, build/deploy прошли. HTTP deployment.json не удалось открыть инструментом чата; повторная браузерная регрессия не выполнялась. После docs-only коммитов опубликованный source_sha может оставаться предыдущим при неизменных src/VERSION.
+
+## Вывод Vercel из штатной схемы — 2026-12-09
+- Перед изменениями проверены обе технические ветки: Dev dfb95f372c76a876aeb93d34fa9d537a54ef5080, Production 04ffb92783ec69d5775b021e7380c4bee66f249b. Pages run 48279462268 и 48279537353 success, версия 1.0.4. DNS: Timeweb; apex A 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153; dev CNAME mikhail-mikhaylov.github.io. В Vercel нет доменов nadenkamih.ru и dev.nadenkamih.ru.
+- Vercel выведен из штатной схемы 2026-12-09: API принял настройки Ignored Build Step `exit 0`, отключение Preview Deployments и Pause Project. Проект и история сохранены, защита SSO сохранена. Git-связь остаётся; при необходимости полного разрыва владелец отключает её в Settings → Git только у этого проекта. Не возобновлять Vercel без отдельного согласования.
+- Проект tochka-spokoystvia, ID prj_8Hi5VRiXFxy0ltDcW08xocQiawPv. Последнее Production-развёртывание до отключения dpl_5AyoBvhDoBxxvcejq1SfEqxoyHLR (source 304c6fda1c4631d9dc83af2d55f222a52cad6bd8). Для восстановления по отдельной команде владельца: Unpause Project, вернуть Ignored Build Step к прежнему поведению и включить Preview при необходимости; проверить защиту SSO. Не менять DNS GitHub Pages для восстановления старого стенда.
+- API не возвращает отдельный флаг pause и сохранённые значения Ignored Build Step/Preview в get_project; подтверждены принятие запросов и сохранность проекта/SSO. Прямой HTTP обеих сред из чата недоступен. Не считать это независимым браузерным тестом. GitHub Pages, DNS, CNAME, workflow и PAGES_DEPLOY_TOKEN не изменялись. Полное удаление проекта или отключение Git-интеграции не выполнено.
 
 ## История: прежний процесс Vercel (не целевая схема)
 
