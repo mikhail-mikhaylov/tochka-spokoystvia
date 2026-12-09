@@ -34,3 +34,6 @@ Chromium + Playwright, sandbox, set_content, сеть отключена. Git bl
 
 ## Проверка CI/CD — 2026-12-09
 Повторены два push-запуска после настройки PAGES_DEPLOY_TOKEN. Dev run 48277772452 и Production run 48277814936: все шаги success, включая node --check и подготовку сайта. Встроенные Pages run 48279462268 и 48279537353: build/deploy/report-build-status success. В целевых ветках добавлен только deployment.json; HTML Dev совпадает с исходником, Production без редактора, CNAME и noindex сохранены. Версия 1.0.4 не изменена. HTTP deployment.json недоступен инструменту чата; новая визуальная/браузерная регрессия не выполнялась, поскольку src не менялся. Доступность HTTPS обеих сред без VPN ранее подтверждена владельцем. Подробные SHA — docs/github-integration.md.
+
+## Вывод Vercel из штатной схемы — 2026-12-09
+Перед отключением: обе Pages сборки success (48279462268, 48279537353), версия 1.0.4, DNS Timeweb направлен на GitHub Pages, в Vercel только служебные домены. API принял Ignored Build Step `exit 0`, previewDeploymentsDisabled=true и Pause Project. Проект и SSO сохранены; отдельный флаг pause в ответе get_project не предоставляется. Git-связь не удалена. HTTP обеих сред из чата недоступен; повторная браузерная регрессия не выполнялась. Изменения документационные, src/VERSION и workflow не изменяются.
