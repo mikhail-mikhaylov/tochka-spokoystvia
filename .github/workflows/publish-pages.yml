@@ -1,0 +1,117 @@
+name: Publish GitHub Pages
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'src/**'
+      - 'VERSION'
+      - '.github/workflows/publish-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-sync-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'mikhail-mikhaylov/tochka-spokoystvia' && (github.ref_name == 'main' || github.ref_name == 'dev')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TARGET_REPO: ${{ github.ref_name == 'main' && 'mikhail-mikhaylov/tochka-spokoystvia' || 'mikhail-mikhaylov/tochka-spokoystvia-dev' }}
+      TARGET_BRANCH: ${{ github.ref_name == 'main' && 'gh-pages' || 'main' }}
+      TARGET_DOMAIN: ${{ github.ref_name == 'main' && 'nadenkamih.ru' || 'dev.nadenkamih.ru' }}
+    steps:
+      - name: Checkout exact source commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: source
+
+      - name: Prepare and validate site
+        working-directory: source
+        run: |
+          python3 - <<'PY'
+          import json, os, re, shutil
+          from pathlib import Path
+          src = Path("src")
+          out = Path("../publish")
+          assert src.is_dir()
+          for p in src.rglob("*"):
+              assert not p.is_symlink(), f"Symlink not allowed: {p}"
+              assert not any(part.startswith(".") for part in p.relative_to(src).parts), f"Hidden file not allowed: {p}"
+          shutil.copytree(src, out)
+          html = out / "index.html"
+          s = html.read_text(encoding="utf-8")
+          version = Path("VERSION").read_text().strip()
+          assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+          assert f"v{version}</title>" in s, "Version mismatch"
+          editor = r'<link rel="stylesheet" href="css/editor\.css">\s*<div aria-label="Редакторские маркеры"[\s\S]*?<script src="js/editor\.js"></script>\s*(?=</body></html>\s*$)'
+          assert len(re.findall(editor, s)) == 1, "Unexpected editor structure"
+          if os.environ["GITHUB_REF_NAME"] == "main":
+              s = re.sub(editor, "", s)
+              html.write_text(s, encoding="utf-8")
+              (out / "css/editor.css").unlink()
+              (out / "js/editor.js").unlink()
+              assert all(x not in s for x in ('id="review-ui"', 'css/editor.css', 'js/editor.js'))
+          else:
+              assert "noindex,nofollow" in s, "Dev must not be indexed"
+              assert (out / "css/editor.css").is_file() and (out / "js/editor.js").is_file()
+          for path in ("css/site.css", "js/site.js", "content/carousel.js", "assets/logo.png"):
+              assert (out / path).is_file(), f"Missing {path}"
+          for path in ("CNAME", ".nojekyll", "README.md", "deployment.json"):
+              assert not (out / path).exists(), f"Reserved path: {path}"
+          (out / "deployment.json").write_text(json.dumps({
+              "version": version,
+              "source_sha": os.environ["GITHUB_SHA"],
+              "source_branch": os.environ["GITHUB_REF_NAME"],
+              "domain": os.environ["TARGET_DOMAIN"]
+          }, indent=2) + "\n")
+          PY
+          for file in ../publish/js/*.js ../publish/content/*.js; do
+            node --check "$file"
+          done
+
+      - name: Check deployment credential
+        env:
+          PAGES_DEPLOY_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$PAGES_DEPLOY_TOKEN" ]; then
+            echo "::error::Set repository Actions secret PAGES_DEPLOY_TOKEN before publishing."
+            exit 1
+          fi
+
+      - name: Checkout publication branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ env.TARGET_REPO }}
+          ref: ${{ env.TARGET_BRANCH }}
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          path: target
+
+      - name: Sync and push without rewriting history
+        run: |
+          set -euo pipefail
+          latest=$(git -C source ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "::notice::Source branch has advanced; skipping stale deployment."
+            exit 0
+          fi
+          test "$(cat target/CNAME)" = "$TARGET_DOMAIN"
+          test -f target/.nojekyll
+          rsync -a --delete --exclude='/.git/' --exclude='/.github/' --exclude='/CNAME' --exclude='/.nojekyll' --exclude='/README.md' publish/ target/
+          cd target
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(pages): deploy $GITHUB_REF_NAME $GITHUB_SHA"
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          echo "Published source $GITHUB_SHA to $TARGET_REPO/$TARGET_BRANCH"
