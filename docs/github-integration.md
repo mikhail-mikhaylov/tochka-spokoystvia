@@ -1,8 +1,23 @@
 # Интеграция GitHub → GitHub Pages
 
-Актуальная схема v2.1 от 2026-12-06 — AGENTS.md. Исходный репозиторий `mikhail-mikhaylov/tochka-spokoystvia`, ветки dev и main. Dev-публикация: `mikhail-mikhaylov/tochka-spokoystvia-dev/main`, Production: `gh-pages` основного репозитория. Обе среды — Deploy from a branch, /(root). Снимки v1.0.4 подготовлены; включение Pages и настройка доменов выполняются владельцем. До успешной проверки сохраняется Vercel.
+Актуальная схема v2.2 от 2026-12-09 — AGENTS.md. Исходный репозиторий `mikhail-mikhaylov/tochka-spokoystvia`, ветки dev и main. Dev-публикация: `mikhail-mikhaylov/tochka-spokoystvia-dev/main`, Production: `gh-pages` основного репозитория. Обе среды — Deploy from a branch, /(root). DNS Timeweb и HTTPS настроены, доступность без VPN подтверждена владельцем. Vercel оставлен до отдельного решения.
 
-Синхронизация через агент: читать точный исходный SHA и состав src; переносить только сайт; для dev сохранять редактор и noindex; для Production исключать редакторские файлы и HTML-блок, сохранять noindex до согласования запуска. Не удалять настроенный CNAME. Сравнить blob SHA и проверять отсутствие лишних файлов, затем атомарный коммит и update_ref с expected_sha, force=false. Дождаться Pages deployment и проверить HTTP, ресурсы и браузерные взаимодействия. Не переносить dev в main при ошибке. Автономная синхронизация по push пока не настроена; отдельные токены не требуются для маршрута через агент.
+## Автоматический маршрут
+1. Коммит проверенного изменения в dev. Workflow .github/workflows/publish-pages.yml запускается по push в dev/main при изменении src/**, VERSION или самого workflow; ручной запуск — workflow_dispatch.
+2. Checkout точного SHA, проверка версии, структуры и JS, подготовка снимка src. Dev сохраняет редактор и noindex, Production удаляет редакторские CSS/JS и HTML-блок. CNAME, .nojekyll, README и .github целевой ветки сохраняются. Служебный deployment.json содержит version, source_sha, source_branch, domain.
+3. Синхронизация целевой ветки с PAT из Actions secret PAGES_DEPLOY_TOKEN. Проверка актуальности исходного SHA, обычный push без force. Для каждой исходной ветки отдельная concurrency-группа. Синхронизация запускает встроенный Pages workflow.
+4. Проверить Publish GitHub Pages по исходному SHA (event push), новый SHA технической ветки, deployment.json и ожидаемые файлы. Проверить pages build and deployment по целевому SHA (event dynamic), build и deploy success. Проверить HTTP 200, метаданные и браузерные взаимодействия; при ограничениях запросить проверку владельца.
+5. При успешной приёмке Dev и разрешении на Production fast-forward main до проверенного SHA dev. Повторить проверки Production. Не переносить dev в main при ошибке. Документационные изменения не запускают workflow и не повышают версию.
+6. При ошибке проверить логи обоих workflow. Ручная синхронизация Git API — только согласованный резервный путь. Не использовать force push.
+
+## Авторизация
+Fine-grained PAT с доступом только к двум репозиториям, Contents Read and write, хранится в Actions secret PAGES_DEPLOY_TOKEN основного репозитория. Не сохранять значение в исходниках, логах или чате. При истечении срока владелец создаёт новый токен, заменяет secret и повторяет неуспешный запуск. Не требуется отдельный сервер. Стандартный GITHUB_TOKEN не подходит для запуска следующей branch-based Pages сборки в этой схеме.
+
+## Контрольная публикация 2026-12-09
+Исходный SHA d9a6398bbfcf796c538047c9e1b5eb7fc62a9441, версия 1.0.4. Первоначальные push-запуски остановились из-за отсутствующего secret; после настройки владельцем повторены те же запуски.
+- Dev: Publish GitHub Pages run 48277772452 success; целевой SHA dfb95f372c76a876aeb93d34fa9d537a54ef5080; Pages run 48279462268 success.
+- Production: Publish GitHub Pages run 48277814936 success; целевой SHA 04ffb92783ec69d5775b021e7380c4bee66f249b; Pages run 48279537353 success.
+- В обеих целевых ветках изменён только deployment.json (добавлен). HTML Dev совпадает с исходным blob; Production без редактора, noindex сохранён. CNAME сохранены. Проверки JS, авторизации, синхронизации, build/deploy прошли. HTTP deployment.json не удалось открыть инструментом чата; повторная браузерная регрессия не выполнялась. После docs-only коммитов опубликованный source_sha может оставаться предыдущим при неизменных src/VERSION.
 
 ## История: прежний процесс Vercel (не целевая схема)
 
