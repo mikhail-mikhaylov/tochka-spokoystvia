@@ -6,4 +6,7 @@
 - `dev` → технический репозиторий `tochka-spokoystvia-dev/main` → GitHub Pages → https://dev.nadenkamih.ru (редактор, noindex).
 - `main` → `gh-pages` → GitHub Pages → https://nadenkamih.ru (без редактора, noindex до публичного запуска).
 
-Статус: снимки v1.0.4 подготовлены; Pages, DNS, HTTPS и доступность ещё не подтверждены. Vercel https://tochka-spokoystvia.vercel.app сохраняется до завершения миграции. Синхронизация пока через GitHub API по команде пользователя. Правила — AGENTS.md; документация — docs/.
+Статус: GitHub Pages, DNS Timeweb, HTTPS и доступность обеих сред подтверждены владельцем. CI/CD настроен и проверен 2026-12-09: автоматическая синхронизация и встроенные Pages deployments обеих сред успешны. Независимая HTTP-проверка нового deployment.json из чата недоступна. Vercel https://tochka-spokoystvia.vercel.app сохраняется до отдельного решения об отключении.
+
+## Публикация
+Push изменений src/**, VERSION или .github/workflows/publish-pages.yml в dev/main запускает Publish GitHub Pages. Dev публикуется автоматически; main обновляется только после приёмки dev и разрешения на Production. Для авторизации используется Actions secret PAGES_DEPLOY_TOKEN; владелец обновляет его при истечении срока. Служебный deployment.json на каждом сайте содержит версию и SHA исходника. Правила — AGENTS.md v2.2; документация — docs/.
