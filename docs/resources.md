@@ -67,7 +67,7 @@ PAGES_DEPLOY_TOKEN — имя секрета, не значение. Токен 
 | [src/index.html](../src/index.html) | Четыре сцены, восемь практик, SVG-маршруты, контакты, разметка редактора |
 | [src/css/site.css](../src/css/site.css) | Стили и адаптивность |
 | [src/js/site.js](../src/js/site.js) | Основные взаимодействия |
-| [src/content/carousel.js](../src/content/carousel.js) | Темы, названия видео и обложки |
+| [src/content/carousel.js](../src/content/carousel.js) | Слова тем; названия и обложки видео с 1.1.0 в index.html |
 | [src/css/editor.css](../src/css/editor.css) | Стили редактора |
 | [src/js/editor.js](../src/js/editor.js) | Замечания, localStorage, экспорт |
 | [src/assets/](../src/assets/) | Логотип и растровые изображения |

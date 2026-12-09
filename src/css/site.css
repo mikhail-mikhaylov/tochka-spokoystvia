@@ -37,3 +37,19 @@
 #video .boundary-island .island-outline{position:absolute;inset:auto;left:50%;top:50%;width:112px;height:104px;transform:translate(-50%,-50%)!important;pointer-events:none;z-index:-1;overflow:visible}
 #video .boundary-island .island-outline path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:7 7;stroke-dashoffset:0;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.76}
 @media(max-width:760px){#video .boundary-island .island-outline{width:80px;height:74px}}
+
+/* v1.1.0 — continuous video section, independent covers and route segments. */
+#video .video-intro,#video .video-entry,#video .video-waypoint{position:relative}
+#video .video-intro{min-height:64svh;display:flex;align-items:center}
+#video .video-heading{padding:clamp(96px,12vh,140px) 9% clamp(110px,15vh,160px)}
+#video .video-heading h2{font-size:clamp(48px,10.5vw,160px);line-height:.9;letter-spacing:-.075em;max-width:1100px;overflow-wrap:anywhere}
+#video .video-heading h2 span{white-space:nowrap}
+#video .video-heading .lead{margin:28px 0 0;max-width:620px}
+#video .video-entry{min-height:min(86svh,850px);display:flex;align-items:center}
+#video .video-entry-content{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:6%;align-items:center;padding:clamp(100px,13vh,144px) 9%}
+#video .video-title{font-size:clamp(28px,3.8vw,60px);font-weight:400;line-height:1.08;letter-spacing:-.045em;margin:0;overflow-wrap:anywhere}
+#video .cover{width:100%;aspect-ratio:16/11;pointer-events:auto}
+#video .video-waypoint{height:clamp(220px,29vh,300px)}
+#video .video-map{inset:0}
+@media (orientation:portrait),(max-width:760px){#video .video-intro{min-height:0}#video .video-heading{padding:100px 9% 115px}#video .video-entry{min-height:0}#video .video-entry-content{grid-template-columns:minmax(0,1fr);gap:22px;padding:96px 9% 105px}#video .video-title{font-size:clamp(26px,5vw,46px)}#video .cover{aspect-ratio:16/10}#video .video-waypoint{height:220px}#video .coverlabel{left:12px;bottom:12px;font-size:11px}}
+@media print{#video .video-intro,#video .video-entry{min-height:0;display:block;break-inside:avoid}#video .video-heading,#video .video-entry-content{padding:24px}#video .video-entry-content{display:grid;grid-template-columns:1fr 1fr;gap:20px}#video .video-heading h2{font-size:42px}#video .video-title{font-size:24px}#video .video-waypoint{display:none}#video{break-inside:auto}}
