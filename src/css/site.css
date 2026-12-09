@@ -53,3 +53,20 @@
 #video .video-map{inset:0}
 @media (orientation:portrait),(max-width:760px){#video .video-intro{min-height:0}#video .video-heading{padding:100px 9% 115px}#video .video-entry{min-height:0}#video .video-entry-content{grid-template-columns:minmax(0,1fr);gap:22px;padding:96px 9% 105px}#video .video-title{font-size:clamp(26px,5vw,46px)}#video .cover{aspect-ratio:16/10}#video .video-waypoint{height:220px}#video .coverlabel{left:12px;bottom:12px;font-size:11px}}
 @media print{#video .video-intro,#video .video-entry{min-height:0;display:block;break-inside:avoid}#video .video-heading,#video .video-entry-content{padding:24px}#video .video-entry-content{display:grid;grid-template-columns:1fr 1fr;gap:20px}#video .video-heading h2{font-size:42px}#video .video-title{font-size:24px}#video .video-waypoint{display:none}#video{break-inside:auto}}
+
+/* v1.1.1 — portrait video placeholders and compact continuous rhythm. */
+#video .video-intro{min-height:0}
+#video .video-heading{padding:clamp(64px,9vh,100px) 9% clamp(40px,6vh,64px)}
+#video .video-entry{min-height:0}
+#video .video-entry-content{grid-template-columns:minmax(0,1fr) minmax(0,clamp(220px,24vw,360px));gap:clamp(32px,6vw,88px);max-width:1280px;margin-inline:auto;padding:24px 9%}
+#video .video-title{max-width:580px}
+#video .cover{aspect-ratio:9/16;background:#444}
+#video .video-waypoint{height:clamp(112px,14vh,144px)}
+@media (orientation:portrait),(max-width:760px){#video .video-heading{padding:64px 9% 40px}#video .video-entry-content{grid-template-columns:minmax(0,1fr);gap:18px;padding:24px 9%}#video .video-title{max-width:none}#video .cover{width:min(100%,290px);justify-self:center}#video .video-waypoint{height:112px}}
+@media print{#video .video-heading,#video .video-entry-content{padding:24px}#video .video-entry-content{grid-template-columns:1fr 1fr;gap:20px}#video .cover{width:min(100%,200px)}}
+/* Preserve legibility where the trail crosses behind text. */
+#video .video-heading h2,#video .video-heading .lead,#video .video-title{text-shadow:0 0 4px #242424,0 0 8px #242424}
+/* Prevent wide screens from flattening the route into sharp horizontal turns. */
+@media (min-width:1921px){#video .video-intro{min-height:18vw}#video .video-entry{min-height:36vw}#video .video-waypoint{height:7.5vw}}
+@media print{#video .video-heading h2,#video .video-heading .lead,#video .video-title{text-shadow:none}}
+@media (min-width:1921px) and (orientation:landscape){#video .video-entry-content{grid-template-columns:minmax(0,1fr) minmax(0,20vw);max-width:min(84vw,2800px);padding:24px clamp(100px,6vw,240px)}}
