@@ -1,6 +1,6 @@
 # Интеграция GitHub → GitHub Pages
 
-Актуальная схема v2.3 от 2026-12-09 — AGENTS.md. Исходный репозиторий `mikhail-mikhaylov/tochka-spokoystvia`, ветки dev и main. Dev-публикация: `mikhail-mikhaylov/tochka-spokoystvia-dev/main`, Production: `gh-pages` основного репозитория. Обе среды — Deploy from a branch, /(root). DNS Timeweb и HTTPS настроены, доступность без VPN подтверждена владельцем. Vercel выведен из штатной схемы; GitHub Pages — единственный штатный хостинг.
+Актуальная схема v2.4 от 2026-12-09 — AGENTS.md. Исходный репозиторий `mikhail-mikhaylov/tochka-spokoystvia`, ветки dev и main. Dev-публикация: `mikhail-mikhaylov/tochka-spokoystvia-dev/main`, Production: `gh-pages` основного репозитория. Обе среды — Deploy from a branch, /(root). DNS Timeweb и HTTPS настроены, доступность без VPN подтверждена владельцем. Vercel выведен из штатной схемы; GitHub Pages — единственный штатный хостинг.
 
 ## Автоматический маршрут
 1. Коммит проверенного изменения в dev. Workflow .github/workflows/publish-pages.yml запускается по push в dev/main при изменении src/**, VERSION или самого workflow; ручной запуск — workflow_dispatch.
@@ -9,6 +9,13 @@
 4. Проверить Publish GitHub Pages по исходному SHA (event push), новый SHA технической ветки, deployment.json и ожидаемые файлы. Проверить pages build and deployment по целевому SHA (event dynamic), build и deploy success. Проверить HTTP 200, метаданные и браузерные взаимодействия; при ограничениях запросить проверку владельца.
 5. При успешной приёмке Dev и разрешении на Production fast-forward main до проверенного SHA dev. Повторить проверки Production. Не переносить dev в main при ошибке. Документационные изменения не запускают workflow и не повышают версию.
 6. При ошибке проверить логи обоих workflow. Ручная синхронизация Git API — только согласованный резервный путь. Не использовать force push.
+
+## Уточнения v2.4: контроль синхронизации и Git API
+- Получать точный tree SHA через GitHub fetch GET https://api.github.com/repos/mikhail-mikhaylov/tochka-spokoystvia/git/commits/{sha}; при необходимости манифест через /git/trees/{tree_sha}?recursive=1, проверять truncated=false. Подтверждено аудитом 2026-12-09. Это устраняет необходимость последовательных коммитов при доступном Git Data API. Использовать base_tree_sha, inline content, parent_sha и expected_sha согласно AGENTS.md.
+- Не делать новые коммиты в dev/main во время синхронизации. Проверка latest в workflow может пропустить старый SHA с успешным статусом; docs-only push не запускает новый workflow. Если снимок не соответствует ожидаемому, запускать workflow_dispatch актуального проверенного ref (Actions → Publish GitHub Pages → Run workflow → dev/main). Не повторять устаревший запуск вместо актуального.
+- Проверять две стадии и снимок, а не общий статус GitHub: Publish GitHub Pages → целевая ветка и deployment.json → pages build and deployment → HTTP/браузер. BLOCKED старого Vercel не блокирует Pages. Если нет инструмента ручного запуска, запросить действие владельца; не утверждать, что workflow запущен.
+- При продвижении сверять принятый SHA dev, текущий main и полный diff. При docs-only обновлении не переносить непринятый код. Сохранить идентичность src/VERSION и workflow при сравнении с предыдущим опубликованным source_sha.
+- Production HTML формируется регулярным выражением из workflow; при изменении структуры редактора проверять точное удаление блока, отсутствие CSS/JS редактора и сохранность остальных ресурсов. Не менять workflow без необходимости и согласования.
 
 ## Авторизация
 Fine-grained PAT с доступом только к двум репозиториям, Contents Read and write, хранится в Actions secret PAGES_DEPLOY_TOKEN основного репозитория. Не сохранять значение в исходниках, логах или чате. При истечении срока владелец создаёт новый токен, заменяет secret и повторяет неуспешный запуск. Не требуется отдельный сервер. Стандартный GITHUB_TOKEN не подходит для запуска следующей branch-based Pages сборки в этой схеме.
@@ -27,7 +34,9 @@ Fine-grained PAT с доступом только к двум репозитор
 
 ## История: прежний процесс Vercel (не целевая схема)
 
-# Интеграция GitHub → Vercel
+**Архив правил v2.0. Не выполнять эти инструкции.** Действующий маршрут — AGENTS.md v2.4 и разделы выше. Исторические сведения сохранены для прослеживаемости.
+
+### Интеграция GitHub → Vercel (архив)
 
 Утверждённый процесс v2.0 от 2026-12-06. Основные правила — в AGENTS.md.
 
