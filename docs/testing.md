@@ -37,3 +37,5 @@ Chromium + Playwright, sandbox, set_content, сеть отключена. Git bl
 
 ## Вывод Vercel из штатной схемы — 2026-12-09
 Перед отключением: обе Pages сборки success (48279462268, 48279537353), версия 1.0.4, DNS Timeweb направлен на GitHub Pages, в Vercel только служебные домены. API принял Ignored Build Step `exit 0`, previewDeploymentsDisabled=true и Pause Project. Проект и SSO сохранены; отдельный флаг pause в ответе get_project не предоставляется. Git-связь не удалена. HTTP обеих сред из чата недоступен; повторная браузерная регрессия не выполнялась. Изменения документационные, src/VERSION и workflow не изменяются.
+
+Контроль после отключения: push документационного коммита a126d0bc2ba7666f2fbf562e932c648d226e7eb6 в main создал Vercel deployment dpl_9bBChGp5XSBFoNU9zt2sN6eUspVr со статусом BLOCKED. Git-связь сохраняется, но новая Production-публикация заблокирована. Технические ветки Pages не изменились (Dev dfb95f372c76a876aeb93d34fa9d537a54ef5080, Production 04ffb92783ec69d5775b021e7380c4bee66f249b); Pages workflow на docs-only push не запустился, как предусмотрено фильтрами.
